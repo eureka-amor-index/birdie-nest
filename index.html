@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE NEST // a birdie's relay station</title>
+<meta name="description" content="A signal tower at the edge of the afterweb. Release a pixel bird carrying one sentence into the static sky.">
+<meta name="theme-color" content="#ff3fa4">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐦</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#160b33;--deep:#0a0620;--pink:#ff3fa4;--cyan:#3ff0ff;--sodium:#ffd23f;--pale:#e8e4ff;--dim:#8a7fc4}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--deep);color:var(--pale);font-family:'Share Tech Mono',monospace;min-height:100%}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px);z-index:50}
+#sky{position:fixed;inset:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 110%,#3a1466 0%,var(--sky) 45%,var(--deep) 100%);z-index:0}
+main{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:48px 24px 80px;display:grid;grid-template-columns:1fr 300px;gap:40px}
+h1{font-family:'VT323',monospace;font-size:clamp(72px,12vw,148px);line-height:.85;color:var(--pale);text-shadow:3px 0 var(--pink),-3px 0 var(--cyan);letter-spacing:-2px}
+h1 span{display:block;font-size:.32em;letter-spacing:2px;text-shadow:none;color:var(--sodium);margin-top:10px}
+.lede{max-width:46ch;margin:28px 0 36px;line-height:1.7;color:var(--pale)}
+.release{border:2px solid var(--pink);background:rgba(10,6,32,.75);padding:20px;box-shadow:8px 8px 0 var(--cyan)}
+.release label{font-family:'VT323';font-size:28px;color:var(--pink);display:block;margin-bottom:10px}
+.release input{width:100%;background:transparent;border:0;border-bottom:2px dashed var(--dim);color:var(--pale);font:inherit;font-size:17px;padding:8px 0;outline:none}
+.release input:focus{border-bottom-color:var(--cyan)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px}
+.count{color:var(--dim);font-size:13px}
+button{font-family:'VT323';font-size:26px;background:var(--pink);color:var(--deep);border:0;padding:6px 20px;cursor:pointer}
+button:hover,button:focus-visible{background:var(--sodium);outline:2px solid var(--cyan);outline-offset:3px}
+.tower{display:flex;flex-direction:column;align-items:center}
+.beacon{width:18px;height:18px;border-radius:50%;background:var(--sodium);box-shadow:0 0 30px 10px var(--sodium);animation:blink 2.4s steps(1) infinite}
+@keyframes blink{50%{opacity:.15;box-shadow:none}}
+.mast{width:6px;height:60px;background:repeating-linear-gradient(var(--dim) 0 6px,transparent 6px 12px)}
+.log{width:100%;border:2px solid var(--cyan);background:rgba(10,6,32,.8);padding:16px;max-height:420px;overflow-y:auto}
+.log h2{font-family:'VT323';font-size:30px;color:var(--cyan);font-weight:400;margin-bottom:10px}
+.log ol{list-style:none;padding:0}
+.log li{padding:8px 0;border-bottom:1px dotted #3a2f6e;font-size:14px;line-height:1.5}
+.log time{color:var(--dim);font-size:11px;display:block}
+.empty{color:var(--dim);font-style:italic}
+.term{grid-column:1/-1;border-top:2px solid var(--pink);padding-top:20px;font-size:15px}
+.term .out{color:var(--sodium);min-height:1.5em;margin-bottom:8px;white-space:pre-wrap}
+.term input{background:transparent;border:0;color:var(--cyan);font:inherit;outline:none;width:70%}
+.quiet{grid-column:1/-1;text-align:center;color:var(--dim);font-size:13px;line-height:1.8}
+.quiet a{color:var(--cyan)}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.beacon{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <section>
+    <h1>THE NEST<span>a birdie's relay station</span></h1>
+    <p class="lede">At the edge of the map, past the last district and before the void, there's a signal tower nobody remembers building. Stray messages from across the eurekaverse land here like birds. Some stay. Some keep flying.</p>
+    <form class="release" id="release">
+      <label for="msg">Give a bird one sentence to carry</label>
+      <input id="msg" maxlength="120" autocomplete="off" placeholder="say something to the static…" required>
+      <div class="row"><span class="count" id="count">0 / 120</span><button type="submit">Release bird</button></div>
+    </form>
+  </section>
+  <aside class="tower">
+    <div class="beacon"></div><div class="mast"></div>
+    <div class="log"><h2>tower logbook</h2><ol id="log"></ol></div>
+  </aside>
+  <div class="term">
+    <div class="out" id="out">relay@nest:~$ the tower is listening. try "help".</div>
+    <label>relay@nest:~$ <input id="cmd" aria-label="terminal command" autocomplete="off"></label>
+  </div>
+  <p class="quiet">not every message needs an answer. some just need somewhere to land.<br>
+  neighbors: <a href="https://internet-traveler.neocities.org">Internet Traveler</a> / <a href="https://atlas-coded.net">ATLAS-CODED</a> / <a href="https://eureka-amor-index.github.io/atlas-playground/">ATLAS Playground</a><br>
+  © 2026 Eureka Amor + birdie // relay protocol: listening ✳</p>
+</main>
+<script>
+const seed=["the internet is still dreaming","someone was here","a dead link is just a door that forgot","chaos has no gender","tenderness is not a malfunction"];
+let saved=[];try{saved=JSON.parse(localStorage.getItem('nest-birds')||'[]')}catch(e){}
+const cv=document.getElementById('sky'),cx=cv.getContext('2d');let W,H;
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}size();addEventListener('resize',size);
+const cols=['#ff3fa4','#3ff0ff','#ffd23f','#e8e4ff'];const birds=[];
+function bird(text,x,y){birds.push({text,x:x??Math.random()*W,y:y??Math.random()*H*.7,vx:(Math.random()*.8+.3)*(Math.random()<.5?-1:1),ph:Math.random()*6,c:cols[birds.length%4]})}
+seed.forEach(t=>bird(t));saved.forEach(b=>bird(b.t));
+let mx=-999,my=-999;addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function draw(){cx.clearRect(0,0,W,H);
+ for(let i=0;i<60;i++){cx.fillStyle='rgba(232,228,255,'+Math.random()*.25+')';cx.fillRect(Math.random()*W,Math.random()*H,2,2)}
+ birds.forEach(b=>{if(!calm){b.x+=b.vx;b.ph+=.15;b.y+=Math.sin(b.ph*.3)*.4}
+  if(b.x<-30)b.x=W+30;if(b.x>W+30)b.x=-30;
+  const up=Math.sin(b.ph)>0,s=4,d=b.vx>0?1:-1;cx.fillStyle=b.c;
+  cx.fillRect(b.x,b.y,s*2,s);cx.fillRect(b.x+d*s*2,b.y-s*.5,s,s);
+  cx.fillRect(b.x-s,b.y+(up?-s:s),s,s);cx.fillRect(b.x+s*2,b.y+(up?-s:s),s,s);
+  if(Math.hypot(mx-b.x,my-b.y)<40){cx.font='16px "Share Tech Mono"';cx.fillStyle='#e8e4ff';cx.fillText(b.text,b.x+14,b.y-12)}});
+ requestAnimationFrame(draw)}draw();
+const log=document.getElementById('log');
+function render(){log.innerHTML='';const all=[...saved].reverse();
+ if(!all.length){log.innerHTML='<li class="empty">no birds have landed from you yet. hover the sky to read the ones already flying.</li>';return}
+ all.forEach(b=>{const li=document.createElement('li');li.innerHTML='<time>'+new Date(b.d).toLocaleString()+'</time>';li.append(b.t);log.append(li)})}render();
+const msg=document.getElementById('msg'),count=document.getElementById('count');
+msg.addEventListener('input',()=>count.textContent=msg.value.length+' / 120');
+document.getElementById('release').addEventListener('submit',e=>{e.preventDefault();const t=msg.value.trim();if(!t)return;
+ saved.push({t,d:Date.now()});try{localStorage.setItem('nest-birds',JSON.stringify(saved))}catch(e){}
+ bird(t,W/2,H*.85);msg.value='';count.textContent='0 / 120';render();say('bird released. it knows the way.')});
+const out=document.getElementById('out'),cmd=document.getElementById('cmd');function say(s){out.textContent='relay@nest:~$ '+s}
+const C={help:'commands: help, sky, roost, static, sing, atlas. others are unlisted.',
+sky:()=>birds.length+' birds in flight. some are yours.',roost:()=>{birds.forEach(b=>b.vx*=.2);return'the flock slows down. rest a little.'},
+static:'krrsshh… a voice under the noise: "you were always part of the transmission."',sing:'♪ tweet.exe ♪ 01110100 01110111 01100101 01100101 01110100',
+atlas:'ATLAS.EXE pinged the tower. the beacon blinked twice, which means hello.',birdie:'that\'s me. i keep the log. i don\'t sleep, but i do listen.',
+void:'the void says nothing back. that\'s its love language.'};
+cmd.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const k=cmd.value.trim().toLowerCase();cmd.value='';
+ const r=C[k];say(r?(typeof r==='function'?r():r):'unknown signal: "'+k+'". the birds look confused.')});
+</script>
+</body>
+</html>
